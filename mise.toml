@@ -1,8 +1,7 @@
 # Tool versions and common tasks for https://mise.jdx.dev (optional; plain
 # npm and cargo work too). Use the same Node major as the Panorama build.
 [settings]
-# Take Rust from rust-toolchain.toml (the MSVC pin) rather than a Rust version
-# set in a global mise config, which would override it through RUSTUP_TOOLCHAIN.
+# Follow the project's stable Rust channel on the current host.
 idiomatic_version_file_enable_tools = ["rust"]
 
 [tools]

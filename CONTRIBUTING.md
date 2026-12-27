@@ -4,9 +4,11 @@ Ce guide décrit la compilation, les tests et la préparation de League Accounts
 
 ## Préparer Windows
 
-Installer Node.js 24 avec npm, Rust stable pour la cible MSVC x64, les outils de compilation Visual Studio C++ avec le SDK Windows et Microsoft Edge WebView2. Les tests de l’interface utilisent Microsoft Edge ou Chrome. La création de l’archive demande Python 3.11 ou plus récent. La cible Rust se trouve dans [rust-toolchain.toml](rust-toolchain.toml).
+Installer Node.js 24 avec npm, Rust stable pour la cible MSVC x64, les outils de compilation Visual Studio C++ avec le SDK Windows et Microsoft Edge WebView2. Les tests de l’interface utilisent Microsoft Edge ou Chrome. La création de l’archive demande Python 3.11 ou plus récent.
 
-Ouvrir PowerShell dans le dossier contenant `package.json` et `Cargo.toml`. La première installation des dépendances peut nécessiter un accès réseau.
+Le [fichier Rust](rust-toolchain.toml) sélectionne le canal stable sur chaque système pour que Dependabot puisse lire les dépendances sous Linux. Pour l’exécutable portable, la CI Windows utilise MSVC x64 afin d’intégrer le chargeur WebView2 au binaire.
+
+Ouvrir PowerShell dans le dossier contenant `package.json` et `Cargo.toml`. Vérifier que `rustc -vV` indique `x86_64-pc-windows-msvc` comme hôte. Si nécessaire, sélectionner cette chaîne de compilation pour ce dossier avec `rustup override set stable-x86_64-pc-windows-msvc`. La première installation des dépendances peut nécessiter un accès réseau.
 
 ```powershell
 npm.cmd ci --ignore-scripts
