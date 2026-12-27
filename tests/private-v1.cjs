@@ -245,7 +245,16 @@ preview("Panorama, bibliothèque et icônes suivent le redimensionnement", async
   await click(fox + " .pick");
   const resize = async (width, height) => {
     await page.setViewport({ width, height });
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    // A completed CDP resize can precede the viewport change in the renderer.
+    // Wait for the requested geometry and the corresponding CSS media queries.
+    await page.waitForFunction((w, h) =>
+      innerWidth === w && innerHeight === h &&
+      matchMedia(`(width: ${w}px) and (height: ${h}px)`).matches,
+      { polling: "raf" }, width, height);
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
   };
   for (const mode of ["wide", "grid", "list"]) {
     await view(mode);
@@ -260,19 +269,21 @@ preview("Panorama, bibliothèque et icônes suivent le redimensionnement", async
         const login = document.querySelector("#inspector .launch");
         const rect = login.getBoundingClientRect();
         return {
+          viewport: [innerWidth, innerHeight],
           width: avatar.width, height: avatar.height,
           overflow: document.documentElement.scrollWidth - innerWidth,
           reachable: login.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)),
         };
       });
       const info = mode + " " + width + "×" + height;
+      assert.deepEqual(size.viewport, [width, height], "Unexpected viewport in " + info);
       assert.ok(size.overflow <= 1, "Horizontal overflow in " + info);
       assert.ok(size.reachable, "Login button obscured in " + info);
       assert.ok(size.width > 0 && Math.abs(size.width - size.height) < 1, "Distorted avatar in " + info);
       sizes.push(size.width);
     }
     assert.ok(sizes[2] > sizes[0], "Avatar should scale with window size in " + mode);
-    assert.equal(sizes[3], sizes[0]);
+    assert.equal(sizes[3], sizes[0], `Avatar size did not reset in ${mode}: ${sizes.join(" → ")}`);
   }
   await page.keyboard.press("p");
   await visible("#leaveWide");
