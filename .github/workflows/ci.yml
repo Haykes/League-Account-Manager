@@ -1,0 +1,83 @@
+name: CI Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Tests et distribution Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      PYTHONUTF8: "1"
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Récupérer les sources
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Configurer Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Contrôler les versions et la documentation
+        run: python scripts/package.py --check
+
+      - name: Installer les dépendances verrouillées
+        run: npm.cmd ci --ignore-scripts --no-audit --no-fund
+
+      - name: Vérifier les ressources et compiler l’interface
+        run: npm.cmd run build
+
+      - name: Tester le module JavaScript
+        run: npm.cmd test
+
+      - name: Vérifier la politique de sécurité de l’interface compilée
+        run: npm.cmd run test:csp
+
+      - name: Tester les parcours sur profils fictifs dans le navigateur
+        run: npm.cmd run test:ui
+
+      - name: Tester le moteur Rust et l’application native
+        run: cargo test --release --workspace --all-targets --features leagueaccounts-app/custom-protocol --locked
+
+      - name: Compiler l’exécutable portable
+        run: cargo build --release --workspace --bins --features leagueaccounts-app/custom-protocol --locked
+
+      - name: Vérifier le chargement de WebView2 sans compte Riot
+        run: |
+          $exe = (Resolve-Path 'target/release/LeagueAccountsV1.exe').Path
+          $process = Start-Process -FilePath $exe -ArgumentList '--check-ui' -PassThru -WindowStyle Hidden
+          if (-not $process.WaitForExit(60000)) { throw "Délai WebView2 dépassé" }
+          if ($process.ExitCode -ne 0) { throw "Échec de WebView2, code $($process.ExitCode)" }
+
+      - name: Assembler et relire le ZIP Windows
+        run: python scripts/package.py
+
+      - name: Conserver le ZIP testé et son empreinte
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-x64
+          path: |
+            release/*.zip
+            release/*.zip.sha256
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
