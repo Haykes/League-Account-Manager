@@ -1,0 +1,226 @@
+/* The selected outline follows navigation. Only a verified session gets the check. */
+#laV1 .profile-face { display:block; position:relative; width:fit-content; }
+#laV1 .cards .pick .profile-face { grid-column:1; grid-row:1/4; }
+#laV1 .session-check {
+  display:grid; place-items:center; position:absolute; z-index:2;
+  right:-6%; bottom:-3%; width:clamp(16px,39%,30px); aspect-ratio:1;
+  background:#68edb1; color:#062420; border-radius:50%;
+  box-shadow:0 0 0 2px #11171c;
+}
+#laV1 .session-check svg { width:80%; height:80%; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+#laV1 :is(.cards .profile-face,.medal) .session-check { bottom:auto; top:-3%; }
+#laV1 .medal .session-check { width:32%; }
+#laV1 .profile-tags, #laV1 .hero-role, #laV1 .session-caption { display:inline-flex; align-items:center; }
+#laV1 .profile-tags { gap:clamp(10px,1vw,20px); max-width:100%; min-width:0; flex-wrap:wrap; row-gap:4px; }
+#laV1 .profile-tags .rep { width:fit-content; max-width:100%; }
+#laV1 .hero-role, #laV1 .session-caption {
+  font:600 clamp(13px,1vw,21px)/1.35 "Segoe UI",NotoCJK,sans-serif;
+  letter-spacing:.01em; gap:.42em; color:#f1f5fa;
+}
+#laV1 .hero-role { padding-left:clamp(9px,1vw,18px); border-left:1px solid #d5e8ff66; }
+#laV1 .session-caption { color:#82f4bd; }
+#laV1 .session-caption:before { content:""; width:.56em; height:.56em; border-radius:50%; background:currentColor;  }
+#laV1 .last-use { display:block; color:#c0cfdd; font-size:clamp(12px,.94vw,17px); margin-top:.4em; }
+#laV1 .la-role-icon { width:1.23em; height:1.23em; fill:currentColor; stroke:none; flex:none; }
+#laV1 .pick .rep .la-role-icon { width:1.34em; height:1.34em; }
+#laV1 .profile-tags .rep { color:var(--ink); }
+#laV1 .hero-role .la-role-icon { color:var(--ink); }
+
+/* One quiet list. A single solid edge and a label identify a profile even
+   with the scene hidden. The highlight is reserved for the selection. */
+:root:not(.isWide) #laV1 #accounts:not(.cards) {
+  grid-auto-rows:clamp(54px,calc((100dvh - var(--head) - 2 * var(--tool) - 10vh - 8px) / 9),115px);
+  row-gap:1px;
+}
+:root.big:not(.isWide) #laV1 #accounts:not(.cards) { grid-auto-rows:max(66px,7.2vh); }
+:root:not(.isWide) #laV1 #accounts:not(.cards) .account {
+  background:transparent;
+  border:0;
+  border-bottom:1px solid #ffffff0c;
+  border-radius:0;
+}
+:root:not(.isWide) #laV1 #accounts:not(.cards) .account:hover { background:#ffffff06; }
+:root:not(.isWide) #laV1 #accounts:not(.cards) .account.chosen {
+  background:#212931;
+  border-radius:5px;
+  border-color:transparent;
+}
+:root:not(.isWide) #laV1 #accounts:not(.cards) .account:before {
+  content:""; display:block; position:absolute; background:var(--ink); left:0;
+  top:30%; bottom:30%; width:3px; border-radius:2px; pointer-events:none;
+}
+:root:not(.isWide) #laV1 #accounts:not(.cards) .account.chosen:before { top:15%;bottom:15%; }
+:root:not(.isWide) #laV1 .account:not(.banned) .avatar { border:0;box-shadow:none; }
+:root:not(.isWide) #laV1 #accounts:not(.cards) .rep { color:#b3bec9; font-weight:450; }
+:root:not(.isWide) #laV1 #accounts:not(.cards) .rep>span { font-weight:450; }
+:root:not(.isWide) #laV1 #accounts:not(.cards) .chosen .rep { color:var(--ink); }
+:root:not(.isWide) #laV1 .pick .rep .glyph {display:none}
+#laV1 #accounts.cards .account { border-color:#303943; }
+#laV1 #accounts.cards .account.chosen { border-color:var(--ink); }
+#laV1 #accounts:not(.cards) .pick .rep { font-size:clamp(13px,1vw,19px); }
+.isWide #laV1 #accounts:not(.cards) .pick .rep { font-size:clamp(12px,min(.94vw,1.67vh),19px); }
+.isWide.big #laV1 #accounts:not(.cards) .pick .rep { font-size:clamp(13px,min(1.12vw,1.8vh),22px); }
+#laV1 .profile-tags .rep .glyph { width:.85em; }
+#laV1 .profile-tags .rep>span { font-weight:600; }
+@media (hover:hover) and (pointer:fine) {
+  :root:not(.isWide,.contrast) #laV1 #accounts:not(.cards) .account:not(:hover,:focus-within,.chosen) .quick {
+    opacity:0;
+  }
+}
+@media (max-width:1100px) {
+  #laV1 .hero-role,#laV1 .session-caption {font-size:12px}
+  #laV1 .pick .rep { gap:4px; }
+}
+@media (max-width:980px) {
+  #laV1 .pick .rep .la-role-icon { width:1.1em; }
+  #laV1 #accounts:not(.cards) .pick .rep { font-size:12px; }
+  #laV1 .profile-tags {gap:6px;}
+}
+@media (forced-colors:active) {
+  #laV1 .session-check { border:1px solid CanvasText; }
+  #laV1 .account.chosen { outline:2px solid Highlight; outline-offset:-2px; }
+}
+#laV1 #accounts:not(.chronological) :is(.profile-face,.medal) { cursor:grab; touch-action:none; }
+#laV1 #accounts.ordering, #laV1 #accounts.ordering * { cursor:grabbing; user-select:none; }
+#laV1 #accounts.ordering .moving { opacity:.58; }
+#laV1 #accounts.ordering .account:is(.drop-before,.drop-after):after {
+  content:""; position:absolute; pointer-events:none; z-index:5; border-radius:3px;
+  inset:-4px 1px auto; height:3px; background:#ffdf99; box-shadow:0 0 8px #f7bd4c8c;
+}
+#laV1 #accounts.ordering .account.drop-after:after { top:auto; bottom:-4px; }
+:is(.isWide #laV1 #accounts.ordering,#laV1 #accounts.ordering.cards) .account:is(.drop-before,.drop-after):after {
+  inset:1px auto 1px -5px; width:3px; height:auto;
+}
+:is(.isWide #laV1 #accounts.ordering,#laV1 #accounts.ordering.cards) .account.drop-after:after { left:auto; right:-5px; }
+
+
+/* Compact desktop navigation and profile details. */
+#laV1 {
+  --bg:#11161c; --panel:#1a2129; --control:#171e25; --stroke:#323c47;
+  --text:#edf1f4; --muted:#a2afbb; --hint:#9ba9b7; --gold:#f3d9aa;
+}
+#laV1 #titlebar {background:var(--bg);border-bottom-color:#ffffff12}
+#laV1 #titlebar .brand {font-size:clamp(15px,1.12vw,22px);font-weight:600;gap:9px}
+#laV1 #titlebar .brand img {width:clamp(28px,2.2vw,40px)}
+#laV1 #titlebar nav button span {display:none}
+#laV1 #titlebar nav button b {display:inline;font-weight:550}
+#laV1 #titlebar nav button {gap:6px;min-width:45px}
+#laV1 #titlebar nav button[aria-pressed=true]:after {background:#edcf98;height:2px;bottom:0}
+#laV1 .window-controls [data-win=minimize] {background:#212c35;color:#e5f1fb;border-color:transparent}
+#laV1 #titlebar #leaveWide {border-color:transparent;color:#c3ced8}
+:root:not(.isWide) #laV1 #library {background:var(--bg)}
+#laV1 #scopes :is([data-scope=fav],[data-scope=recent]) svg {display:none}
+#laV1 #scopes button:first-child {font-size:clamp(18px,1.45vw,32px);letter-spacing:-.4px}
+#laV1 #count {color:#98a6b4;font-weight:400}
+#laV1 #open-add {min-width:32px;min-height:32px;color:#e2e8ee;font-weight:500;gap:5px}
+#laV1 #open-add:hover {color:var(--gold)}
+#laV1 .query kbd {display:none}
+:root:not(.isWide) #laV1 .query {background:#1b222a;border:1px solid #ffffff0a}
+:root:not(.isWide) #laV1 .query:focus-within {border-color:#8194a5}
+#laV1 #filtersBtn:not([aria-expanded=true],:hover) {background:transparent;border-color:transparent;color:#b8c5d0}
+#laV1 .views .icon[aria-pressed=true] {background:#ffffff10;color:white}
+#laV1 .who strong {font-weight:600}
+#laV1 .pick .tag {font-size:.77em;font-weight:400;color:#99a8b7}
+#laV1 .pick .meta b {font-weight:500;color:#afbfcb}
+#laV1 .pick .rankBlock strong {font-weight:550}
+#laV1 .pick .rankBlock small {color:#a7b6c4}
+#laV1 .star:not([aria-pressed=true]):not(:hover,:focus-visible) {color:#788a9c}
+#laV1 .heroTools {gap:6px}
+#laV1 .heroTools .editArt {width:44px;height:38px;min-width:44px;border:0;background:#0a121cc9;box-shadow:none;padding:0;backdrop-filter:none}
+#laV1 .heroTools .editArt:hover {background:#101820}
+#laV1 .heroTools .editArt svg {width:18px;height:18px}
+:root:not(.isWide) #laV1 #inspector {--low:#151b22;background:var(--low)}
+:root:not(.isWide) #laV1 #inspector .insights {background:none}
+:root:not(.isWide) #laV1 .panorama:after {background:linear-gradient(to bottom,#0a121714 21%,#151b224d 52%,#151b22f2 79%,#151b22 95%)}
+:root.contrast:not(.isWide) #laV1 .panorama:after {background:linear-gradient(transparent,#151b22 67%)}
+#laV1 .heroName {text-shadow:none;gap:clamp(12px,1.27vw,24px)}
+#laV1 .heroName .heroAvatar {border:0;width:clamp(54px,min(5.4vw,9.3vh),123px);box-shadow:0 0 0 3px var(--low)}
+#laV1 .profile-tags .rep .glyph {display:none}
+:root:not(.isWide) #laV1 #accounts:not(.cards) .pick:not(:has(.rep)) .who {grid-column:2/4}
+#laV1 .profile-tags .hero-role:first-child {padding-left:0;border-left:0}
+#laV1 .profile-tags .rep,#laV1 .profile-tags .hero-role {font-weight:500;text-transform:none;letter-spacing:0}
+#laV1 .profile-tags .hero-role {color:#d2dde5}
+#laV1 .heroName #inspectorTitle {
+  font:625 clamp(24px,min(2.4vw,4.6vh),63px)/1.18 "Segoe UI Variable Display","Segoe UI",sans-serif;
+  letter-spacing:-.035em;color:#fff;margin:3px 0 5px;
+}
+#laV1 #inspectorTitle span {font-size:.53em;font-weight:400;color:#b2bfcc}
+#laV1 .heroMeta {color:#b4c1cc;font-size:clamp(13px,1vw,19px);line-height:1.4}
+#laV1 .heroMeta strong {font-weight:500;color:#d9e3ea}
+#laV1 .metrics {border-block:1px solid #ffffff14}
+#laV1 .metrics>div+div {border:0}
+#laV1 .metrics h3 {font-weight:450}
+#laV1 .call button:not(.launch) {background:none;border-color:transparent}
+#laV1 .call button:not(.launch):hover {background:#ffffff0a}
+#laV1 .launch {background:#f0d7a8;border:0;box-shadow:none;font-weight:600}
+#laV1 .launch:hover {background:#fae3b9;box-shadow:none}
+#laV1 .call .launch b, #laV1 .call .launch svg {display:none}
+#laV1 .call .launch .onAccount {display:none}
+#laV1 .historyTop .summary {display:none}
+#laV1 .historyTop .link {min-height:26px}
+#laV1 .match .gameIcon img {border:0;box-shadow:none}
+#laV1 .match .kda {color:#b3c0cc;font-weight:400}
+#laV1 #status-note {font-size:var(--small);font-variant-numeric:tabular-nums}
+#laV1 footer {font-size:clamp(12px,min(1vw,1.64vh),19px)}
+#laV1 footer>span {display:none!important}
+#laV1 #workspace:not(:has(#schedule.running)) #status-note {visibility:hidden}
+#laV1 #clear, #laV1 .alias, #la-appearance .la-link {min-height:30px}
+#laV1 .profile-tags {row-gap:2px}
+.isWide #laV1 #accounts .pick strong, .isWide #laV1 #accounts .pick .rep { flex-shrink:0;line-height:1.3; }
+.isWide #laV1 .alias:after {content:none}
+.isWide #laV1 .alias {text-shadow:none}
+.isWide #laV1 .showcase #inspectorTitle {
+  font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;
+  font-size:clamp(42px,min(5.1vw,9.5vh),123px);font-weight:620;
+  line-height:1.12;letter-spacing:-.042em;margin:.05em 0 .18em;color:#fff;text-shadow:none;
+}
+.isWide #laV1 .showcase #inspectorTitle.long {font-size:clamp(30px,min(3.8vw,6.1vh),85px)}
+.isWide #laV1 .place {font:500 clamp(13px,1.04vw,20px)/1.3 "Segoe UI",sans-serif;letter-spacing:0;color:#e1e9ed}
+.isWide #laV1 .place .ico:first-child {display:none}
+.isWide #laV1 .pick .medal .avatar {box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 70%,transparent)}
+/* Reserve the second line only for a mixed row of labelled and unlabelled accounts. */
+.isWide #laV1 #accounts:has(.rep) .pick:not(:has(.rep)):after {content:"";height:1.3em;font-size:clamp(12px,min(.94vw,1.67vh),19px)}
+.isWide.big #laV1 #accounts:has(.rep) .pick:not(:has(.rep)):after {font-size:clamp(13px,min(1.12vw,1.8vh),22px)}
+.isWide #laV1 .chosen .pick .medal .avatar {box-shadow:0 0 0 2px var(--ink)}
+.isWide #laV1 #accounts .account.chosen {background:none}
+.isWide #laV1 #accounts .account.chosen:before {content:none}
+.isWide #laV1 #accounts .account:not(.chosen) .rep {color:#b1bfcb}
+.isWide #laV1 #accounts .account:not(.chosen) .rep svg {color:var(--ink)}
+:root.contrast #laV1 .account.chosen {outline:1px solid var(--ink);outline-offset:-1px}
+:root.contrast #laV1 #accounts:not(.cards) .rep {color:var(--text)}
+@media(max-height:700px){
+  .isWide #laV1 #filters {padding:10px 12px;width:min(410px,84vw)}
+  .isWide #laV1 #filters label {margin-bottom:7px}
+  .isWide #laV1 #filters .filterfoot {padding-top:7px;margin-top:8px}
+}
+@media(max-width:980px){
+  #laV1 .profile-tags .rep {font-size:12px}
+  #laV1 .heroName #inspectorTitle {margin:1px 0 3px}
+}
+@media(max-width:1159px){
+  #laV1 #open-add span {display:none}
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not(.still) #laV1 .account:before {transition:top .15s ease,bottom .15s ease}
+}
+
+#menu-root .menu {
+  width:max-content;max-width:calc(100vw - 16px);min-width:min(230px,85vw);
+  background:#19222b;border:1px solid #394550;border-radius:8px;padding:5px;
+  box-shadow:0 10px 26px #05090f70;overflow-y:auto;scrollbar-width:thin;
+}
+#menu-root .menu-item {
+  display:flex;gap:11px;width:100%;height:auto;min-height:35px;
+  padding:6px 12px;border-radius:4px;
+  font:450 14px/1.35 "Segoe UI",NotoCJK,sans-serif;
+  color:#e7edf3;white-space:normal;
+}
+.big #menu-root .menu-item {min-height:39px;font-size:16px}
+#menu-root .menu-item .icon {--icon-size:17px;--icon-mask-size:15px;color:#afc0cf}
+#menu-root .menu-item.group-start {margin-top:7px;position:relative}
+#menu-root .menu-item.group-start:before {content:"";position:absolute;top:-4px;left:10px;right:10px;border-top:1px solid #ffffff17}
+#menu-root .menu-item:is(:hover,:focus-visible) {background:#283644;color:white}
+#menu-root .menu-item:focus-visible {outline:2px solid #8cc9ee;outline-offset:-2px}
+#menu-root .menu-item.danger,#menu-root .menu-item.danger .icon {color:#ffa59a}
+#menu-root .menu-item.danger:is(:hover,:focus-visible) {background:#4b282c}
+#menu-root .menu-item:hover .icon {color:inherit}

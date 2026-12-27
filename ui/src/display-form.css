@@ -1,0 +1,38 @@
+.settings-section.display-options {
+  gap: 1px;
+}
+
+.settings-section.display-options h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+}
+
+.display-options h3 small,
+.settings-footer-section .import-note {
+  color: #b6c8d7;
+  font: normal 12.5px/1.45 "Segoe UI", "NotoCJK", sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.settings-footer-section .import-note {
+  margin: 3px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.display-options .toggle-row {
+  min-height: 28px;
+}
+
+.contrast .display-options h3 small,
+.contrast .settings-footer-section .import-note {
+  color: #f2f7ff;
+}
+
+.big .display-options h3 small,
+.big .settings-footer-section .import-note {
+  font-size: 14px;
+}

@@ -1,0 +1,39 @@
+# Tool versions and common tasks for https://mise.jdx.dev (optional; plain
+# npm and cargo work too). Use the same Node major as the Panorama build.
+[settings]
+# Take Rust from rust-toolchain.toml (the MSVC pin) rather than a Rust version
+# set in a global mise config, which would override it through RUSTUP_TOOLCHAIN.
+idiomatic_version_file_enable_tools = ["rust"]
+
+[tools]
+node = "24"
+
+[tasks.dev]
+description = "Run the app with hot reload"
+run = "npm run tauri dev"
+
+[tasks.preview]
+description = "Serve the interface with synthetic accounts at http://localhost:1420"
+run = "npm run dev"
+
+[tasks."build:ui"]
+description = "Type-check and build the UI into dist/"
+run = "npm run build"
+
+[tasks.build]
+description = "Build the portable LeagueAccountsV1.exe"
+depends = ["build:ui"]
+run = "cargo build --release --workspace --bins --features leagueaccounts-app/custom-protocol --locked"
+
+[tasks.test]
+description = "Renderer and Rust tests (the Rust shell embeds dist/, so the UI is built first)"
+depends = ["build:ui"]
+run = ["npm test", "cargo test --release --workspace --all-targets --features leagueaccounts-app/custom-protocol --locked"]
+
+[tasks."test:ui"]
+description = "Panorama UI tests in headless Edge or Chrome"
+run = "npm run test:ui"
+
+[tasks.lint]
+description = "Clippy with warnings as errors"
+run = "cargo clippy --locked --workspace --all-targets -- -D warnings"

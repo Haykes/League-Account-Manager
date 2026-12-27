@@ -1,0 +1,90 @@
+/* One full-width title bar. The artwork and overlays use only the space below it. */
+:root{--titlebar:clamp(54px,7.1vh,70px)}
+#laV1 #titlebar{
+  display:flex;align-items:center;position:relative;z-index:20;flex:none;
+  height:var(--titlebar);padding:0 9px 0 clamp(16px,1.9vw,38px);
+  border-bottom:1px solid #293745;background:#101923;color:#eef3f8;
+  user-select:none;
+}
+#laV1 #titlebar .brand{
+  display:flex;align-items:center;gap:11px;flex-shrink:0;white-space:nowrap;
+  font:650 clamp(16px,1.27vw,24px)/1.2 "Segoe UI Variable Display","Segoe UI",sans-serif;
+  letter-spacing:-.4px;margin-right:clamp(26px,3.8vw,95px)
+}
+#laV1 #titlebar .brand>*{pointer-events:none}
+#laV1 #titlebar .brand img{width:clamp(34px,2.7vw,46px);height:auto}
+#laV1 #titlebar nav{gap:clamp(19px,2vw,45px);flex-shrink:0}
+#laV1 #titlebar nav button{gap:9px}
+#laV1 #titlebar nav b{display:none}
+#laV1 #titlebar nav button[aria-pressed=true]:after{background:#ffcf80}
+#laV1 #titlebar .tools{margin-left:auto;justify-content:flex-end;gap:5px;padding:0 14px;min-height:100%}
+#laV1 #titlebar .tools .icon{width:40px;height:40px;color:#c0cfdd}
+#laV1 #titlebar .tools .icon:hover{background:#233445;color:#fff4d8}
+#laV1 #titlebar #leaveWide{background:none;backdrop-filter:none;border:1px solid #485b6c;height:36px;margin:0 9px 0 0;padding:0 12px;color:#e3edf8;font-size:clamp(13px,1vw,17px)}
+#laV1 #titlebar #leaveWide:hover{background:#233445;border-color:#7893aa}
+#laV1 #titlebar #leaveWide svg{width:17px;height:17px}
+#laV1 .window-controls{display:flex;align-items:center;gap:6px;flex:none;margin-left:4px;padding-left:17px;position:relative}
+#laV1 .window-controls:before,#laV1 .window-controls [data-win=close]:before{
+  content:"";position:absolute;left:0;top:50%;height:23px;width:1px;background:#354352;transform:translateY(-50%);pointer-events:none
+}
+#laV1 .window-controls button{
+  height:clamp(40px,4.8vh,48px);width:clamp(48px,3.5vw,58px);border-radius:6px;color:#dfebf4;
+  transition:background-color .12s,color .12s;
+}
+#laV1 .window-controls button svg{width:18px;height:18px;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+#laV1 .window-controls button:hover{background:#2b3d4d;color:white}
+#laV1 .window-controls button:focus-visible{outline-offset:1px}
+#laV1 .window-controls [data-win=minimize]{
+  width:auto;min-width:103px;padding:0 15px;gap:9px;font-size:clamp(14px,1vw,17px);
+  background:#1b3441;color:#c2f0f3;border:1px solid #365566
+}
+#laV1 .window-controls [data-win=minimize] svg{stroke-width:2}
+#laV1 .window-controls [data-win=minimize]:hover{background:#245162;color:#fff;border-color:#70bbc8}
+#laV1 .window-controls [data-win=close]{margin-left:18px;color:#edc0c3}
+#laV1 .window-controls [data-win=close]:before{left:-13px}
+#laV1 .window-controls [data-win=close]:hover{background:#b93349;color:white}
+#laV1 [data-win=maximize]:not(.is-maximized) .restore,
+#laV1 [data-win=maximize].is-maximized .enlarge{display:none}
+body:has(.login-overlay,.overlay,.drawer-overlay,#la-appearance[open]) #laV1 #titlebar :is(nav,.tools){visibility:hidden}
+#laV1 #exit-confirm{
+  position:fixed;inset:calc(var(--titlebar) + 7px) 11px auto auto;margin:0;
+  padding:18px;width:min(316px,95vw);background:#142230;color:#f5f8fc;
+  border-radius:10px;border:1px solid #436075;box-shadow:0 10px 40px #030b15b5;
+  font:15px/1.35 "Segoe UI",sans-serif
+}
+#laV1 #exit-confirm:not(:popover-open){display:none}
+#laV1 #exit-confirm strong{display:block;max-width:calc(100% - 24px);font-weight:600;font-size:16px}
+#laV1 #exit-confirm .dismiss{position:absolute;top:8px;right:7px;width:36px;height:36px;color:#b5c5d6;border-radius:5px}
+#laV1 #exit-confirm .dismiss:hover{background:#243649}
+#laV1 .exit-options{display:flex;align-items:center;gap:12px;margin-top:18px}
+#laV1 .exit-options button{height:40px;flex:1;font-size:14px;border:1px solid #426078;border-radius:5px;background:#213a4b;color:#e2f6ff}
+#laV1 .exit-options [data-exit=quit]{color:#ffb5bb;border-color:#895561;background:#3a2633}
+#laV1 .exit-options button:hover{background:#315770}
+#laV1 .exit-options [data-exit=quit]:hover{background:#ab2d40;color:white}
+@media (max-width:1159px){
+  #laV1 #titlebar nav span{display:none}
+  #laV1 #titlebar nav b{display:inline}
+  #laV1 #titlebar .tools{padding:0 8px;gap:1px}
+  #laV1 #titlebar .brand{margin-right:25px;gap:8px}
+}
+@media (max-width:979px){
+  #laV1 #titlebar nav{gap:12px}
+  #laV1 #titlebar .tools{padding-inline:6px}
+  #laV1 #titlebar .brand{margin-right:18px}
+  #laV1 #titlebar .window-controls{padding-left:12px}
+}
+@media (max-width:855px){
+  #laV1 #titlebar .brand span{display:none}
+  #laV1 #titlebar .tools [data-do=keys]{display:none}
+}
+@media (max-width:600px){
+  #laV1 #titlebar .brand,#laV1 #titlebar nav svg{display:none}
+  #laV1 #titlebar .window-controls [data-win=minimize] span{display:none}
+  #laV1 #titlebar .window-controls [data-win=minimize]{min-width:46px;padding:0}
+  #laV1 #titlebar .window-controls{gap:0;padding-left:0;margin-left:0}
+  #laV1 #titlebar .window-controls:before{display:none}
+}
+@media(forced-colors:active){
+  #laV1 .window-controls button,#laV1 .exit-options button{border:1px solid ButtonText}
+  #laV1 .window-controls button:hover,#laV1 .exit-options button:hover{outline:2px solid Highlight}
+}

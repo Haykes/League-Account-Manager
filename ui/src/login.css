@@ -1,0 +1,527 @@
+/* Panorama sign-in. Scope the track to the overlay: legacy client styles share its selectors. */
+#modal-root .login-overlay {
+  --beam: #4adfc9;
+  --golden: #f3d599;
+  position: fixed;
+  inset: var(--titlebar) 0 0;
+  z-index: 70;
+  isolation: isolate;
+  container-type: size;
+  display: grid;
+  place-items: safe center;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0;
+  background: #08121c;
+  backdrop-filter: none;
+  color: #f8f2df;
+  font: 500 16px/1.33 "Segoe UI", NotoCJK, sans-serif;
+  animation: fade-in .19s ease-out both;
+}
+#modal-root .login-overlay.login-out { animation: fade-out .17s ease forwards; }
+#modal-root .login-overlay [hidden] { display: none; }
+
+.login-landscape {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  z-index: -1;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--beam) 18%, #091727), #070f18);
+}
+/* An image in the atlas has a 3:2 aspect ratio. Cover the overlay without showing adjacent tiles. */
+.login-landscape > div {
+  position: absolute;
+  top: 32%;
+  left: 50%;
+  width: max(100cqw, 150cqh);
+  aspect-ratio: 1.5;
+  transform: translate(-50%, -32%);
+  background-repeat: no-repeat;
+  opacity: .64;
+}
+.login-landscape .personal { width: 100%; height: 100%; }
+.login-landscape::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 30%, #06121ada 0%, #06121abe 20%, #06111a18 61%),
+    linear-gradient(to bottom, #03101b89 0%, #06122242 31%, #07131fdb 57%, #08131ff5 74%, #060f18 100%);
+}
+:root.plain .login-landscape > div { display: none; }
+:root.contrast .login-landscape > div { opacity: .21; }
+
+#modal-root .login-stage {
+  --node-size: clamp(34px, 6.35cqh, 62px);
+  --step-type: clamp(14px, min(1.38cqw, 2.4cqh), 22px);
+  --crest: min(37.5cqh, 32cqw, 445px);
+  --space: clamp(22px, 6.1cqh, 89px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space);
+  width: min(94cqw, 1820px);
+  padding-block: 3cqh;
+  animation: none;
+}
+:root.big #modal-root .login-stage { --step-type: clamp(16px, min(1.64cqw, 2.83cqh), 26px); }
+#modal-root .login-stage:has(.login-message:not([hidden]), .login-update:not([hidden])),
+#modal-root [data-phase="updating"]:not(.is-success) .login-stage {
+  --space: clamp(14px, 3cqh, 55px);
+  --crest: min(28cqh, 28cqw, 360px);
+}
+#modal-root .login-identity,
+#modal-root .login-details {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  align-items: center;
+  text-align: center;
+}
+
+/* The ticks and glints are decorative. Only real login-step events change the track. */
+#modal-root .login-orbit {
+  width: var(--crest);
+  height: var(--crest);
+  position: relative;
+  margin: 0;
+  background: none;
+  isolation: isolate;
+}
+.login-orbit::before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  border-radius: 50%;
+  z-index: -1;
+  background: radial-gradient(closest-side, transparent 30%, color-mix(in srgb, var(--beam) 32%, transparent) 49%, transparent 84%);
+  animation: login-breathe 2.45s ease-in-out infinite;
+}
+.login-frame { display: block; width: 100%; height: 100%; overflow: visible; }
+.login-portrait {
+  position: absolute;
+  inset: 23.85%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--beam) 27%, #102333), #071320);
+  color: #fff8df;
+  font: 600 calc(var(--crest) * .19)/1 "Segoe UI", NotoCJK, sans-serif;
+}
+.login-portrait img { position: absolute; width: 100%; height: 100%; object-fit: cover; background: #0b1821; }
+.login-star { opacity: .46; animation: login-spark linear infinite; }
+.login-ticks, .login-satellites, .login-comet { transform-box: view-box; transform-origin: 50% 50%; }
+.login-ticks { animation: login-wheel 31s linear infinite reverse; }
+.login-satellites { animation: login-wheel 6.8s linear infinite reverse; }
+.login-comet {
+  filter: drop-shadow(0 0 5px var(--beam));
+  animation: login-wheel 2.45s linear infinite;
+}
+.login-stream {
+  opacity: 0;
+  animation: login-flight 2.45s cubic-bezier(.44,.04,.55,.97) -.86s infinite;
+}
+.login-wave {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  border: 2px solid var(--beam);
+  box-shadow: inset 0 0 12px var(--beam), 0 0 10px var(--beam);
+  opacity: 0;
+  animation: login-impact .82s ease-out;
+}
+/* Settle at the current angles. Removing the animation would snap each ring
+   to zero just as the result appears. */
+.login-overlay:is(.is-success, .is-info, .is-error) :is(.login-comet, .login-star, .login-ticks, .login-satellites),
+.login-overlay:is(.is-success, .is-info, .is-error) .login-orbit::before {
+  animation-play-state: paused;
+}
+.login-overlay:is(.is-success, .is-info, .is-error) .login-stream { animation: none; }
+.login-overlay:is(.is-success, .is-info, .is-error) .login-comet { opacity: 0; transition: opacity .25s; }
+.login-overlay:is(.is-info, .is-error) .login-wave { animation: none; }
+.login-overlay.is-success .login-wave { --beam: var(--golden); }
+.login-overlay.is-success .login-orbit::before {
+  background: radial-gradient(closest-side, transparent 30%, #ffda9654 44%, transparent 79%);
+}
+#modal-root .login-overlay .login-emblem {
+  position: absolute;
+  left: 41.5%;
+  bottom: 13.6%;
+  width: 17%;
+  height: 17%;
+  display: grid;
+  place-items: center;
+  background: var(--golden);
+  color: #0a1a1e;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #081727, 0 0 15px #f7db9277;
+  animation: login-arrive .36s ease-out both;
+}
+#modal-root .login-overlay.is-error .login-emblem { background: #ff9988; }
+#modal-root .login-overlay.is-info .login-emblem { background: #91dbff; }
+.login-emblem svg { width: 67%; height: 67%; stroke-width: 2.6; }
+
+#modal-root .login-title {
+  margin: clamp(6px, 1.35cqh, 21px) 0 0;
+  max-width: 100%;
+  font: 500 clamp(31px, min(6.6cqh, 4.6cqw), 85px)/1.14 Cambria, Georgia, NotoCJK, serif;
+  letter-spacing: -.02em;
+  text-transform: none;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: #fff4db;
+  text-shadow: 0 2px 13px #050c17;
+}
+#modal-root .is-error .login-title { color: #ffb9ae; }
+#modal-root .preview-notice {
+  margin: 1.6cqh 0 0;
+  font-size: clamp(14px, 1.2cqw, 21px);
+  color: #ffdf9e;
+  letter-spacing: .03em;
+}
+#modal-root .is-preview .login-stage { --space: 4cqh; }
+#modal-root .login-account {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  max-width: 100%;
+  gap: .9em;
+  margin: 1.22cqh 0 0;
+  font-size: clamp(15px, min(2.44cqh, 1.63cqw), 29px);
+  color: #d5dfeb;
+  overflow-wrap: anywhere;
+}
+.login-label {
+  font-weight: 600;
+  color: color-mix(in srgb, var(--beam) 88%, white);
+  padding-right: .9em;
+  border-right: 1px solid #d3dfe87d;
+}
+.login-label::before {
+  content: "";
+  display: inline-block;
+  transform: rotate(45deg);
+  width: .56em;
+  height: .56em;
+  margin: 0 .58em .06em .16em;
+  background-color: currentColor;
+}
+
+/* The list is the visual progress bar. Mirror it as one value for assistive technology. */
+#modal-root .login-progress { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+#modal-root .login-steps {
+  display: flex;
+  width: min(100%, 161cqh);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  flex-flow: row nowrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+}
+#modal-root .login-steps li {
+  --node: var(--node-size);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 45cqh;
+  padding: 0;
+  gap: clamp(10px, 1.9cqh, 32px);
+  font-size: var(--step-type);
+  font-weight: 500;
+  line-height: 1.34;
+  color: #9eafbf;
+  animation: none;
+  transition: color .2s ease-out;
+}
+#modal-root .login-steps li::before { content: none; }
+.login-wire {
+  position: absolute;
+  top: calc(var(--node) / 2 - 1px);
+  right: calc(50% + var(--node) / 2 + 9px);
+  width: calc(100% - var(--node) - 18px);
+  height: 2px;
+  background: #304252;
+}
+.login-wire::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(to right, #c09c56, #ffdc9b);
+  box-shadow: 0 0 7px #f2c57855;
+  transition: transform .36s ease-out;
+}
+.login-steps li:not(.pending) .login-wire::after { transform: scaleX(1); }
+.login-steps li.error .login-wire::after { background: linear-gradient(to right, #c09c56, #ff9988); }
+#modal-root .login-steps .step-label {
+  max-width: 100%;
+  padding: 0 6px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+#modal-root .login-steps li .step-icon {
+  width: var(--node);
+  height: var(--node);
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid #627384;
+  background: #0a1622;
+  mask: none;
+  animation: none;
+}
+.login-steps .step-icon svg { width: 53%; height: 53%; }
+#modal-root .login-steps .active { color: #fffdf2; font-weight: 650; }
+#modal-root .login-steps .active .step-icon {
+  color: var(--beam);
+  border-color: var(--beam);
+  background: color-mix(in srgb, var(--beam) 13%, #05101b);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--beam) 31%, transparent);
+}
+.login-overlay:not(.is-info, .is-error, .is-success) .active .login-wire::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -.5px;
+  z-index: 1;
+  width: 30%;
+  height: 3px;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--beam) 75%, #fffee9);
+  filter: drop-shadow(0 0 4px var(--beam));
+  animation: login-relay 1.8s ease-in-out infinite;
+}
+#modal-root .login-overlay:not(.is-info, .is-error, .is-success) .active .step-icon::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--beam);
+  opacity: 0;
+  animation: login-sonar 1.8s ease-out -.42s infinite;
+}
+#modal-root .login-overlay:not(.is-info, .is-error, .is-success) .active .step-icon::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  background: conic-gradient(transparent 25%, var(--beam) 91%, white);
+  border-radius: 50%;
+  mask: radial-gradient(closest-side, transparent calc(100% - 3.4px), #000 calc(100% - 2.5px));
+  animation: login-wheel 1.47s linear infinite;
+}
+#modal-root .login-steps .done { color: #e6d9bb; }
+#modal-root .login-steps .done .step-icon {
+  color: #15212b;
+  border: 1px solid #ffedc5;
+  background: linear-gradient(145deg, #ffe9ba, #dfb670);
+  box-shadow: 0 1px 6px #050c14;
+}
+.login-steps .done .step-icon svg { stroke-width: 2.55; }
+.login-steps .done .step-icon path { stroke-dasharray: 1; animation: login-check .32s ease-out; }
+#modal-root .login-steps .error { color: #ffb9ae; }
+#modal-root .login-steps .error .step-icon { color: #190e0e; background: #ff9988; border-color: #ffcec5; }
+
+#modal-root .login-message,
+#modal-root .login-update {
+  max-width: min(94%, 56em);
+  margin: clamp(12px, 2cqh, 30px) 0 0;
+  font-size: var(--step-type);
+  line-height: 1.4;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: #e6edf4;
+}
+#modal-root .login-update {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: min(94%, 28em);
+  gap: .52em .85em;
+  font-variant-numeric: tabular-nums;
+}
+.login-update-percent { color: var(--golden); }
+.login-update-track {
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #35485a;
+}
+.login-update-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--beam), var(--golden));
+  transform-origin: left;
+  transition: transform .24s ease-out;
+}
+#modal-root .login-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space);
+}
+#modal-root .login-actions .btn {
+  display: inline-flex;
+  gap: .9em;
+  align-items: center;
+  padding: 0 1.55em;
+  height: clamp(39px, 6.1cqh, 73px);
+  border-radius: 5px;
+  border: 1px solid #aeb9c473;
+  border-image: none;
+  background: #142230bf;
+  font: 550 clamp(14px, 1.18cqw, 22px)/1 "Segoe UI", NotoCJK, sans-serif;
+  color: #f3eee1;
+  text-transform: none;
+  letter-spacing: normal;
+  box-shadow: none;
+}
+#modal-root .login-actions .btn:hover:not(:disabled),
+#modal-root .login-actions .btn:focus-visible { color: var(--golden); border-color: var(--golden); background: #1b2b3b; }
+#modal-root .login-actions .btn:disabled { opacity: .6; }
+#modal-root .login-actions .btn kbd {
+  display: inline-block;
+  padding: .18em .36em;
+  font-size: .82em;
+  line-height: 1.24;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  color: inherit;
+  background: transparent;
+  opacity: .75;
+}
+#modal-root .login-overlay.is-success .btn-primary { background: #ffdf9e; color: #121d24; border-color: #ffe8b7; }
+#modal-root .login-overlay.is-success .btn-primary:hover { background: #ffedc7; }
+
+@keyframes login-spark {
+  0% { opacity: 0; transform: translateY(122px) scale(.5); }
+  42% { opacity: .98; transform: translateY(14px) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-177px) scale(.3); }
+}
+@keyframes login-breathe {
+  0%, 100% { opacity: .53; transform: scale(.91); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+@keyframes login-flight {
+  0% { opacity: 0; transform: translateX(0); }
+  26%, 67% { opacity: 1; }
+  84%, 100% { opacity: 0; transform: translateX(158px); }
+}
+@keyframes login-impact {
+  from { opacity: .9; transform: scale(.91); }
+  to { opacity: 0; transform: scale(1.58); }
+}
+@keyframes login-relay {
+  0% { opacity: 0; transform: translateX(0); }
+  24%, 63% { opacity: 1; }
+  78%, 100% { opacity: 0; transform: translateX(233%); }
+}
+@keyframes login-sonar {
+  0% { opacity: 0; transform: scale(1); }
+  8% { opacity: .75; transform: scale(1); }
+  80%, 100% { opacity: 0; transform: scale(1.52); }
+}
+@keyframes login-wheel { to { transform: rotate(360deg); } }
+@keyframes login-check { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes login-arrive { from { opacity: 0; transform: scale(.66); } }
+
+@container (height < 720px) {
+  #modal-root .login-stage { --crest: min(34cqh, 33cqw); --space: 4.7cqh; }
+  #modal-root .login-steps { width: 100%; }
+}
+@container (width < 750px) {
+  #modal-root .login-stage { --crest: min(25cqh, 40cqw); --space: 3cqh; --node-size: 30px; }
+  #modal-root .login-steps { flex-direction: column; width: auto; gap: 12px; }
+  #modal-root .login-steps li { flex-direction: row; gap: 10px; text-align: left; max-width: 90cqw; }
+  #modal-root .login-wire { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #modal-root .login-overlay:not(.login-animated),
+  #modal-root .login-overlay:not(.login-animated) *,
+  #modal-root .login-overlay:not(.login-animated) *::before,
+  #modal-root .login-overlay:not(.login-animated) *::after { animation: none !important; transition: none !important; }
+}
+
+/* Danger variant of the warning box (closing a running match). */
+.warning.danger {
+  color: #ff8a8a;
+  background: rgba(240, 82, 82, 0.08);
+  border-color: rgba(240, 82, 82, 0.3);
+}
+
+/* ------------------------------------------------------------------ update banner */
+
+.update-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.update-body span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.update-banner .btn {
+  height: 34px;
+}
+/* Download progress stays compact, so it reads as a status line. */
+.update-banner[data-update-progress] .update-meter {
+  width: 100%;
+  height: 10px;
+  padding: 2px;
+  margin-top: 2px;
+}
+.update-progress-detail {
+  font-variant-numeric: tabular-nums;
+}
+
+.update-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 13px;
+}
+.update-row .btn {
+  height: 32px;
+  margin-left: auto;
+}
+.update-result {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Progress bar after the client's lol-loading-screen. */
+.update-meter {
+  box-sizing: border-box;
+  width: 200px;
+  height: 16px;
+  padding: 3px;
+  border: 1px solid #785a28;
+  background: #010a13;
+}
+.update-meter span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(to right, #785a28, #c8aa6e);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .update-meter span {
+    transition: none;
+  }
+}

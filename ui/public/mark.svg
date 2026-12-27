@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>League Accounts · Prisme</title>
+<defs>
+<linearGradient id="warm" x1=".42" y1="0" x2="0.55" y2="1"><stop stop-color="#fff2c7"/><stop offset=".45" stop-color="#ffd48b"/><stop offset="1" stop-color="#eb9b43"/></linearGradient>
+<linearGradient id="glow" x1=".6" y1="0" x2=".4" y2="1"><stop stop-color="#a8fff1"/><stop offset=".56" stop-color="#54e1d7"/><stop offset="1" stop-color="#0c92b6"/></linearGradient>
+</defs>
+<path fill="url(#glow)" d="M10 64L74 28L48 75V178H159L182 222H10Z"/>
+<path fill="#aefff1" d="M10 64L74 28L25 73V206L10 222Z"/>
+<path fill="url(#warm)" d="M138 10L248 222H201L137 93L100 164H57Z"/>
+<path fill="#fff5c3" d="M57 164L138 10L137 50L79 164Z"/>
+<path fill="#d89a44" d="M100 164H57L81 152H106Z"/>
+</svg>

@@ -1,0 +1,367 @@
+/* This native dialog sits above the app, never in the account grid. */
+#la-appearance {
+  position: fixed;
+  inset: var(--titlebar) 0 0;
+  z-index: 65;
+  box-sizing: border-box;
+  width: 100vw;
+  height: calc(100dvh - var(--titlebar));
+  max-width: none;
+  max-height: none;
+  background: #0c1824;
+  color: #eef4fa;
+  border: none;
+  margin: 0;
+  padding: clamp(10px, 2.5vh, 36px) clamp(20px, 4.5vw, 128px);
+  overflow: hidden;
+  font: 15px/1.35 "Segoe UI", sans-serif;
+  isolation: isolate;
+  --la-gold: #ffda91;
+  --la-muted: #b6c7d6;
+  --la-line: #bce3f238;
+}
+#la-appearance[open] { display: flex; align-items: center; }
+#la-appearance::backdrop { background: #07121c; }
+#la-appearance button,
+#la-appearance input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+#la-appearance button { cursor: pointer; min-width: 0; }
+#la-appearance button:disabled { opacity: .63; cursor: default; }
+#la-appearance button:focus-visible,
+#la-appearance input:focus-visible { outline: 2px solid #87ddff; outline-offset: 3px; }
+#la-appearance .la-vista,
+#la-appearance .la-preview {
+  container-type: size;
+  overflow: hidden;
+  isolation: isolate;
+}
+#la-appearance .la-vista {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+/* Atlas cells are 3:2. Crop each cell as a single cover image, with no
+   stretching and the full-bleed focal point kept right of the editor. */
+#la-appearance .la-frame {
+  position: absolute;
+  width: max(100cqw, 150cqh);
+  aspect-ratio: 1.5;
+  top: 36%;
+  left: 73%;
+  transform: translate(-73%, -36%);
+  z-index: -2;
+  background-repeat: no-repeat;
+}
+#la-appearance .la-frame.la-personal {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  aspect-ratio: auto;
+}
+#la-appearance .la-vista::after,
+#la-appearance .la-preview::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #041320b3, transparent 70%),
+              linear-gradient(0deg, #030b15c4, transparent 35%);
+}
+#la-appearance .la-location {
+  position: absolute;
+  bottom: 5vh;
+  right: 4.5vw;
+  pointer-events: none;
+  font: italic 400 clamp(27px, 2.7vw, 72px)/1.15 Cambria, Georgia, serif;
+  color: #fff4db;
+  text-shadow: 0 2px 12px #070d18;
+}
+#la-appearance .la-sheet {
+  --la-space: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(496px, 45vw);
+  background: #0d1926f2;
+  border: 1px solid #bde3ef4a;
+  border-radius: 12px;
+  box-shadow: 0 20px 70px #0007;
+  padding: 16px 22px;
+  gap: var(--la-space);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #476077 transparent;
+  scrollbar-width: thin;
+}
+#la-appearance .la-identity,
+#la-appearance .la-decor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--la-space);
+  align-content: space-between;
+}
+#la-appearance .la-heading,
+#la-appearance .la-actions,
+#la-appearance .la-legend {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+#la-appearance .la-heading h2 {
+  margin: 0;
+  color: inherit;
+  font: 650 20px/1.2 "Segoe UI", sans-serif;
+  letter-spacing: -.02em;
+}
+#la-appearance .la-x {
+  width: 32px;
+  height: 32px;
+  color: var(--la-muted);
+  font-size: 24px;
+  line-height: 1;
+  border-radius: 4px;
+}
+#la-appearance .la-x:hover { background: #ffffff10; color: white; }
+#la-appearance .la-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 17px;
+  height: clamp(72px, 11.25vh, 104px);
+  border-radius: 7px;
+}
+#la-appearance .la-preview::after {
+  background: linear-gradient(90deg, #051120fa, #0d1728cc 42%, #06111b25);
+}
+#la-appearance .la-avatar {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid #101724;
+  box-shadow: 0 0 0 1.5px var(--la-shade);
+  object-fit: cover;
+  background: color-mix(in srgb, var(--la-shade) 22%, #041320);
+  display: grid;
+  place-items: center;
+  font: 650 15px/1 "Segoe UI", sans-serif;
+}
+#la-appearance .la-caption {
+  min-width: 0;
+  text-shadow: 0 1px 5px #030913;
+}
+#la-appearance .la-caption strong,
+#la-appearance .la-tag span {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#la-appearance .la-caption strong { font-size: 16px; }
+#la-appearance .la-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--la-shade);
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 600;
+}
+#la-appearance svg {
+  display: block;
+  height: 20px;
+  width: 20px;
+  flex: none;
+  stroke: none;
+  fill: currentColor;
+  pointer-events: none;
+}
+#la-appearance .la-tag svg { width: 14px; height: 14px; }
+#la-appearance .la-tag .la-current-role {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 10px;
+  margin-left: 4px;
+  border-left: 1px solid #fff5;
+  color: #f3f6fc;
+  flex: none;
+}
+#la-appearance .la-current-role svg { width: 16px; height: 16px; }
+#la-appearance .la-field { display: grid; gap: 8px; font-weight: 600; }
+#la-appearance .la-field input {
+  width: 100%;
+  padding: 0 12px;
+  height: 42px;
+  font-size: 16px;
+  font-weight: 400;
+  box-sizing: border-box;
+  background: #15202d;
+  border: 1px solid #3a4b5e;
+  border-radius: 6px;
+  user-select: text;
+}
+#la-appearance .la-field input::placeholder { color: var(--la-muted); }
+#la-appearance .la-presets,
+#la-appearance .la-roles {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(max-content, 1fr));
+  gap: 5px;
+}
+#la-appearance .la-presets {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 7px;
+}
+#la-appearance :is(.la-presets, .la-roles) button {
+  color: #cbdaea;
+  background: #b6dcff0c;
+  border: 1px solid #b6dcff21;
+  border-radius: 5px;
+  min-height: 31px;
+  font-size: .9em;
+  font-weight: 550;
+}
+#la-appearance .la-roles button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  padding-inline: 4px;
+  min-height: 56px;
+  font-size: 13px;
+}
+#la-appearance :is(.la-presets, .la-roles) button:hover {
+  background: #b6dcff1c;
+  border-color: #b6dcff85;
+  color: white;
+}
+#la-appearance :is(.la-presets, .la-roles) button[aria-pressed=true] {
+  color: var(--la-gold);
+  border-color: currentColor;
+  background: #ffd68818;
+  box-shadow: inset 0 -2px currentColor;
+}
+#la-appearance :is(.la-presets, .la-roles) button:focus-visible { z-index: 1; }
+#la-appearance .la-roles button:focus-visible { outline-offset: 1px; }
+#la-appearance fieldset,
+#la-appearance legend {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+#la-appearance legend { width: 100%; }
+#la-appearance .la-legend { font-weight: 600; margin-bottom: 11px; }
+#la-appearance .la-scene-name {
+  font-size: 14px;
+  color: var(--la-muted);
+  margin-left: 6px;
+  font-weight: 400;
+}
+#la-appearance .la-link { color: var(--la-gold); font-weight: 550; }
+#la-appearance .la-link:hover:not(:disabled) { text-decoration: underline; }
+#la-appearance .la-legend .la-link { font-size: 13px; white-space: nowrap; }
+#la-appearance .la-scenes,
+#la-appearance .la-swatches { display: grid; gap: 9px; }
+#la-appearance .la-scenes { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+#la-appearance .la-swatches { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#la-appearance .la-scene {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.5;
+  border-radius: 5px;
+  background-color: #1d3043;
+  background-repeat: no-repeat;
+}
+#la-appearance .la-scene[aria-pressed=true]:not(:focus-visible) {
+  outline: 2px solid var(--la-gold);
+  outline-offset: 2px;
+}
+#la-appearance .la-scene:hover:not(:focus-visible) { outline: 2px solid white; }
+#la-appearance .la-swatches button {
+  display: grid;
+  place-items: center;
+  color: var(--la-shade);
+  height: 36px;
+  border: 1px solid color-mix(in srgb, var(--la-shade) 38%, #121d2b);
+  background: color-mix(in srgb, var(--la-shade) 12%, #111b27);
+  border-radius: 6px;
+}
+#la-appearance .la-swatches button:hover { border-color: var(--la-shade); }
+#la-appearance .la-swatches button[aria-pressed=true] {
+  border: 2px solid var(--la-shade);
+  background: color-mix(in srgb, var(--la-shade) 24%, #111b27);
+}
+#la-appearance .la-note { font-size: 13px; color: var(--la-muted); margin-top: 9px; }
+#la-appearance .la-issue { color: #ffb1a6; font-size: 14px; }
+#la-appearance .la-issue:empty { display: none; }
+#la-appearance .la-actions {
+  border-top: 1px solid var(--la-line);
+  padding-top: 15px;
+}
+#la-appearance .la-cancel { padding: 8px; }
+#la-appearance .la-save {
+  border-radius: 5px;
+  background: var(--la-gold);
+  color: #101724;
+  height: 38px;
+  padding: 0 18px;
+  font-weight: 600;
+}
+#la-appearance .la-save:hover { background: #ffe8b6; }
+.contrast #la-appearance .la-sheet { background: #09121e; border-color: #829ab4; }
+.contrast #la-appearance :is(.la-presets, .la-roles) button { border-color: currentColor; }
+.big #la-appearance .la-sheet { font-size: 17px; }
+.big #la-appearance .la-roles button { font-size: 14px; }
+.big #la-appearance .la-note,
+.big #la-appearance .la-legend .la-link { font-size: 15px; }
+/* Keep the preview and identity together, facing scenery and colour controls.
+   At desktop heights there is room for a narrower sheet and more of the view. */
+@media (min-width: 805px) and (max-height: 940px) {
+  #la-appearance .la-sheet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(846px, 100%);
+    column-gap: 26px;
+  }
+  #la-appearance :is(.la-heading, .la-issue, .la-actions) { grid-column: 1 / -1; }
+  #la-appearance .la-identity { position: relative; }
+  #la-appearance .la-identity::after {
+    content: "";
+    position: absolute;
+    inset: 0 -13px 0 auto;
+    width: 1px;
+    background: var(--la-line);
+  }
+}
+@media (min-width: 805px) and (max-width: 1239px) and (max-height: 940px) {
+  #la-appearance { justify-content: center; }
+  #la-appearance .la-location { display: none; }
+}
+@media (max-height: 740px) {
+  #la-appearance .la-sheet { --la-space: 12px; padding: 12px 19px; }
+  #la-appearance .la-preview { height: 66px; }
+  #la-appearance .la-field { gap: 5px; }
+  #la-appearance .la-field input { height: 36px; }
+  #la-appearance .la-legend { margin-bottom: 8px; }
+  #la-appearance .la-swatches button { height: 33px; }
+  #la-appearance .la-actions { padding-top: 10px; }
+  #la-appearance .la-swatches { row-gap: 6px; }
+}
+@media (max-width: 804px), (max-width: 960px) and (min-height: 941px) {
+  #la-appearance .la-sheet { width: min(100%, 464px); }
+  #la-appearance .la-location { display: none; }
+}
+@media (max-width: 470px) {
+  #la-appearance .la-scene-name { display: none; }
+  #la-appearance .la-roles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
